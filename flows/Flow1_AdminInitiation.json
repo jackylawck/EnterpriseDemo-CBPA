@@ -1,0 +1,47 @@
+{
+  "flowName": "EnterpriseDemo_CBPA_Flow1_AdminInitiation",
+  "version": "1.0-MVP+",
+  "description": "Sanitized Power Automate blueprint for regional admin initiation, duplicate email prevention, collision-free TEMP-<ResponseID> ID generation, and null-safe attendance corrections.",
+  "trigger": {
+    "type": "MicrosoftForms.WhenNewResponseSubmitted",
+    "formId": "<DEMO_FORM_1_ADMIN_INITIATION_ID>",
+    "authentication": "AnyoneCanRespond (Validated against admin@partnerdemo.com)"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "name": "Get_response_details",
+      "action": "MicrosoftForms.GetResponseDetails"
+    },
+    {
+      "step": 2,
+      "name": "Validate_Regional_Admin_Sender",
+      "condition": "toLower(trim(AdminEmail)) == 'admin@partnerdemo.com'",
+      "onFail": "Terminate (Succeeded)"
+    },
+    {
+      "step": 3,
+      "name": "Branch_By_Operation_Type",
+      "branches": [
+        {
+          "branch": "New_Initiation",
+          "actions": [
+            "SharePoint.GetItems filter: AppraiseeEmail eq '<InputEmployeeEmail>'",
+            "If count > 0 -> Notify admin@partnerdemo.com of duplicate initiation & Terminate",
+            "SharePoint.CreateItem with placeholder Title = concat('TEMP-', responseId) and Status = '1_SelfAppraisalPending'",
+            "SharePoint.UpdateItem with Title = concat('DEMO-2026-', formatNumber(ID, '0000')) and SubmissionKey = toUpper(substring(guid(), 0, 8))",
+            "Send HTML email with attendance summary and pre-filled Demo-Form 2 URL to employee@companydemo.com"
+          ]
+        },
+        {
+          "branch": "Correction_Mode",
+          "actions": [
+            "Lookup record by AppraisalID and validate SubmissionKey match",
+            "Update attendance numeric fields using null-safe empty() guards (blank preserves prior values)",
+            "Resend updated self-appraisal notification to employee@companydemo.com"
+          ]
+        }
+      ]
+    }
+  ]
+}
