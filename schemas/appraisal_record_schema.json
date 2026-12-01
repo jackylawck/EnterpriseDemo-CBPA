@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "CrossBorderAppraisalRecordSchema",
-  "description": "JSON schema defining a governed performance appraisal record bridging unlicensed regional teams and licensed HQ approvers / 跨境績效評核紀錄與確定性計分之標準 JSON 資料結構",
+  "description": "JSON schema defining a governed performance appraisal record bridging unlicensed regional teams and licensed HQ approvers / 跨境績效評核紀錄、跨境同意證據與確定性計分之標準 JSON 資料結構",
   "type": "object",
   "properties": {
     "Title": {
@@ -42,6 +42,10 @@
       "type": "string",
       "format": "date",
       "description": "Join date used to auto-exempt prior-year goal review if > 2026-01-01 / 入職日期（用於判斷去年目標檢視免答規則）"
+    },
+    "CrossBorderConsent": {
+      "type": "boolean",
+      "description": "Mandatory affirmative consent captured at regional intake prior to cross-border transfer to Hong Kong HQ / 區域員工提交自評時勾選之跨境個人資料傳輸與處理確認（配合 Version History 留存時間戳記）"
     },
     "InnovationGovernance": {
       "type": "object",
@@ -87,6 +91,7 @@
     "Status",
     "AppraiseeEmail",
     "AppraiserEmail",
+    "CrossBorderConsent",
     "TotalScore",
     "HRApproved"
   ]
