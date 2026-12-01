@@ -1,0 +1,32 @@
+{
+  "flowName": "EnterpriseDemo_CBPA_Flow2C_DualConfirmation",
+  "version": "1.0-MVP+",
+  "description": "Sanitized Power Automate blueprint for employee result confirmation (or dispute return) followed by authenticated HQ manager sign-off via M365 Approvals.",
+  "trigger": {
+    "type": "MicrosoftForms.WhenNewResponseSubmitted",
+    "formId": "<DEMO_FORM_4_EMPLOYEE_CONFIRM_ID>",
+    "authentication": "AnyoneCanRespond (Record Matching Gate)"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "name": "Scope_EmployeeConfirmation",
+      "type": "Scope",
+      "controls": [
+        "Validate Status == '3_EmployeeConfirmPending' AND SubmissionKey matches AND InputEmail == AppraiseeEmail",
+        "If Decision == 'Dispute & Return' -> Set Status = '2_ManagerScoringPending', increment RevisionCount, notify manager@companydemo.com",
+        "If Decision == 'Confirm' -> Write EmpSignName & EmpSignDate (UTC+8), advance Status = '4_ManagerSignOffPending'"
+      ]
+    },
+    {
+      "step": 2,
+      "name": "Scope_SupervisorApproval",
+      "type": "Scope",
+      "controls": [
+        "Call M365 Approvals (Start and wait for an approval) assigned to AppraiserEmail",
+        "If Returned -> Clear EmpSignName/Date, revert Status = '2_ManagerScoringPending', increment RevisionCount",
+        "If Signed Off -> Write AppSignName & AppSignDate (UTC+8), advance Status = '5_HRReviewPending', notify hr-approver@companydemo.com & hr-support@companydemo.com"
+      ]
+    }
+  ]
+}
